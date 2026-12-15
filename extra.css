@@ -55,3 +55,11 @@ input[type=range]{min-height:32px}
   .screen{min-height:auto;padding-top:56px}
   .giftwrap{width:min(30vh,200px)}
 }
+
+/* ضمان ظهور زرار التعديل لصاحب الهدية */
+body.owner #topbar{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:8px;z-index:60;display:flex;gap:8px}
+body.owner #edTop{display:inline-flex;align-items:center}
+
+/* زرار القلم */
+#edTop{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;justify-content:center;font-size:20px;line-height:1;opacity:.75}
+#edTop:hover,#edTop[aria-expanded="true"]{opacity:1}

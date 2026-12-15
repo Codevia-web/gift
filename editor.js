@@ -1,11 +1,11 @@
 (() => {
   const qs = new URLSearchParams(location.search);
-  let owner = qs.has("edit");
+  /* القلم ظاهر دايمًا. ?edit=off بيخبّيه على الجهاز ده، و?edit بيرجّعه */
   try {
-    if (qs.get("edit") === "off") { localStorage.removeItem("giftOwner"); return; }
-    if (owner) localStorage.setItem("giftOwner", "1"); else owner = localStorage.getItem("giftOwner") === "1";
+    if (qs.get("edit") === "off") localStorage.setItem("giftHideEdit", "1");
+    else if (qs.has("edit")) localStorage.removeItem("giftHideEdit");
+    if (localStorage.getItem("giftHideEdit") === "1") return;
   } catch (e) {}
-  if (!owner) return;
   document.body.classList.add("owner");
   const C = window.CONFIG, R = () => window.__render(), CL = window.CLOUD;
   const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
@@ -123,8 +123,8 @@
     el("header", {}, el("b", { textContent: "تعديل الهدية" }), btn("إغلاق", () => toggle(false))),
     el("div", { id: "edBody" }),
     el("div", { id: "edFoot" }, btn("حفظ ونشر", save, "btn main sm"), btn("نسخة احتياطية", download), btn("إلغاء التعديلات", discard), btn("خروج", logout), msg));
-  const top = el("button", { id: "edTop", className: "tbtn", textContent: C.ui.editBtn || "✎ تعديل", type: "button", onclick: () => toggle(!drawer.classList.contains("open")) });
-  top.setAttribute("aria-expanded", "false"); top.setAttribute("aria-controls", "ed");
+  const top = el("button", { id: "edTop", className: "tbtn", textContent: "✎", type: "button", onclick: () => toggle(!drawer.classList.contains("open")) });
+  top.setAttribute("aria-label", "تعديل الهدية"); top.title = "تعديل"; top.setAttribute("aria-expanded", "false"); top.setAttribute("aria-controls", "ed");
   $("topbar").append(top); document.body.append(drawer);
   window.__pickSlot = (k) => {
     if (!CL.loggedIn()) { needLogin(); return; }
