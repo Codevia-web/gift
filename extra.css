@@ -83,3 +83,8 @@ body.owner #edTop{display:inline-flex;align-items:center}
 .burstlayer .toy{position:absolute;filter:saturate(1.15);line-height:1;will-change:transform,opacity;text-shadow:0 4px 10px rgba(0,0,0,.35)}
 .burstlayer .conf{position:absolute;width:9px;height:14px;border-radius:2px;will-change:transform,opacity}
 .burstlayer .bring{position:absolute;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(255,243,196,.95) 0,rgba(255,226,154,.55) 35%,rgba(255,226,154,0) 70%);transform:translate(-50%,-50%)}
+
+/* الشريط العلوي ما يبلعش الضغطات اللي تحته */
+#topbar{pointer-events:none}
+#topbar>*{pointer-events:auto}
+#stations button{position:relative;z-index:1;cursor:pointer}

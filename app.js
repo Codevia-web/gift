@@ -28,6 +28,11 @@
   disc.onclick = mBtn.onclick = toggleMusic;
   const backFromVoice = () => { if (resumeAfterVoice) { resumeAfterVoice = false; if (!userPaused && music) playMusic(); } };
 
+  /* الموسيقى تبدأ أول ما الموقع يفتح (أو أول لمسة لو المتصفح منع التشغيل التلقائي) */
+  const tryAuto = () => { if (music && music.paused && !userPaused && !(audio && !audio.paused)) music.play().catch(() => {}); };
+  const firstTouch = () => { tryAuto(); if (music && !music.paused) ["pointerdown", "touchstart", "keydown", "click"].forEach((e) => removeEventListener(e, firstTouch, true)); };
+  ["pointerdown", "touchstart", "keydown", "click"].forEach((e) => addEventListener(e, firstTouch, true));
+
   /* التنقل */
   function nav() {
     const i = cur, started = i > 0;
@@ -211,7 +216,7 @@
         audio.ontimeupdate = () => { seek.value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0; $("#cur").textContent = fmt(audio.currentTime); };
         audio.onplay = () => { icon.setAttribute("d", PAUSE); play.setAttribute("aria-label", "إيقاف"); if (music && !music.paused) { resumeAfterVoice = true; music.pause(); } };
         audio.onpause = () => { icon.setAttribute("d", PLAY); play.setAttribute("aria-label", "تشغيل"); backFromVoice(); };
-        audio.onended = () => { audio.currentTime = 0; };
+        audio.onended = () => { audio.currentTime = 0; backFromVoice(); };
       }
     }
 
@@ -222,6 +227,7 @@
       if (ms) { music = new Audio(ms); music.loop = true; music.volume = 0.7; music.preload = "auto"; music.onplay = music.onpause = musicUI; music.onerror = () => { musicErr = true; musicUI(); }; }
     }
     mBtn.hidden = !music;
+    tryAuto();
     dLabel.style.backgroundImage = C.music.cover ? `url("${C.music.cover}")` : ""; dLabel.textContent = C.music.cover ? "" : "♪";
     musicUI();
 
