@@ -11,6 +11,8 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="8"/></filter></svg>
 <div class="scene" aria-hidden="true"><i class="bokeh k1"></i><i class="bokeh k2"></i><i class="bokeh k3"></i><i class="bokeh k4"></i><div class="snow"></div></div>
 
+<div id="topbar"><button class="tbtn" id="musicBtn" type="button" aria-pressed="false" aria-label="تشغيل أو إيقاف الموسيقى" hidden>♪</button></div>
+
 <header id="hud" hidden>
   <nav id="stations" aria-label="أقسام الرحلة"></nav>
   <div class="bar"><span id="barfill"></span></div>
@@ -91,6 +93,10 @@
     <p data-t="intro.sub"></p>
     <button class="btn main" id="openGift" data-t="intro.button"></button>
     <p class="status" id="status" role="status" aria-live="polite"></p>
+    <div class="discwrap">
+      <button class="disc off" id="disc" type="button" aria-pressed="false" aria-label="تشغيل الأغنية"><span class="dlabel" id="discLabel"></span><span class="dhole"></span></button>
+      <p class="musicnote" id="musicNote"></p>
+    </div>
   </section>
 
   <section class="screen" id="hub" aria-labelledby="hubTitle">
@@ -101,6 +107,8 @@
   </section>
 
   <section class="screen" id="memories" aria-labelledby="memTitle">
+    <div class="treebox" id="treebox"></div>
+    <p class="treehint" data-t="tree.hint"></p>
     <h2 id="memTitle" tabindex="-1" data-t="memoriesTitle"></h2>
     <p class="lead" data-t="memoriesHint"></p>
     <div class="mems" id="mems"></div>

@@ -12,7 +12,22 @@
   const player = $("#player"), play = $("#playBtn"), seek = $("#seek"), icon = $("#playIcon"), empty = $("#voiceEmpty");
   const PLAY = "M8 5v14l11-7z", PAUSE = "M6 5h4v14H6zM14 5h4v14h-4z";
   const fmt = (s) => isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00";
-  let cur = 0, di = 0, audio = null;
+  let cur = 0, di = 0, audio = null, audioSrc = null;
+  C.tree = C.tree || { slots: [] }; C.music = C.music || {};
+  const disc = $("#disc"), mBtn = $("#musicBtn"), mNote = $("#musicNote"), dLabel = $("#discLabel");
+  let music = null, musicSrc = null, musicErr = false, userPaused = false, resumeAfterVoice = false;
+
+  /* موسيقى القرص */
+  const musicUI = () => {
+    const on = !!music && !music.paused;
+    disc.classList.toggle("playing", on); disc.classList.toggle("off", !music || musicErr);
+    disc.setAttribute("aria-pressed", on); mBtn.classList.toggle("on", on); mBtn.setAttribute("aria-pressed", on);
+    mNote.textContent = musicErr ? C.ui.musicError : !music ? C.ui.emptyMusic : on ? "♪ " + (C.music.title || "") : C.ui.musicHint;
+  };
+  const playMusic = () => { if (music) music.play().catch(() => { mNote.textContent = C.ui.musicBlocked; }); };
+  const toggleMusic = () => { if (!music) return; if (music.paused) { userPaused = false; playMusic(); } else { userPaused = true; music.pause(); } };
+  disc.onclick = mBtn.onclick = toggleMusic;
+  const backFromVoice = () => { if (resumeAfterVoice) { resumeAfterVoice = false; if (!userPaused && music) playMusic(); } };
 
   /* التنقل */
   function nav() {
@@ -37,6 +52,7 @@
   /* الافتتاح */
   $("#openGift").onclick = () => {
     $("#openGift").disabled = true;
+    if (music && !userPaused && music.paused) playMusic();
     $("#intro").classList.add("opening");
     $("#status").textContent = C.intro.receiving;
     setTimeout(() => { go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, reduce ? 300 : 1800);
@@ -50,6 +66,7 @@
     img.onerror = () => img.replaceWith(ph(m));
     return img;
   };
+  const openMem = (m) => { $("#dlgImg").replaceChildren(media(m)); $("#dlgTitle").textContent = m.title || ""; $("#dlgText").textContent = m.text || ""; dlg.showModal(); };
   $("#dlgClose").onclick = () => dlg.close();
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
 
@@ -117,26 +134,55 @@
     else mems.replaceChildren(...C.memories.map((m) => {
       const b = document.createElement("button"); b.className = "mem"; b.setAttribute("aria-label", "افتح: " + m.title);
       b.append(media(m)); const t = document.createElement("span"); t.className = "t"; t.textContent = m.title; b.append(t);
-      b.onclick = () => { $("#dlgImg").replaceChildren(media(m)); $("#dlgTitle").textContent = m.title; $("#dlgText").textContent = m.text; dlg.showModal(); };
+      b.onclick = () => openMem(m);
       return b;
     }));
+
+    const tb = $("#treebox"), T = C.tree, editing = document.body.classList.contains("editing");
+    tb.hidden = !T.src; tb.replaceChildren();
+    if (T.src) {
+      const ti = new Image(); ti.src = T.src; ti.alt = T.alt || "شجرة كريسماس"; ti.onerror = () => { tb.hidden = true; }; tb.append(ti);
+      (T.slots || []).forEach((sl, k) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "slot" + (sl.src ? " has" : "");
+        b.style.cssText = `left:${sl.x}%;top:${sl.y}%;width:${sl.w || 9.6}%;height:${sl.h || 6.8}%;--r:${sl.r || 0}deg`;
+        b.setAttribute("aria-label", editing ? "غيّر صورة الإطار " + ar(k + 1) : sl.title ? "افتح: " + sl.title : "صورة " + ar(k + 1));
+        b.disabled = !sl.src && !editing;
+        if (sl.src) { const im = new Image(); im.src = sl.src; im.alt = sl.alt || sl.title || ""; im.onerror = () => im.remove(); b.append(im); }
+        b.onclick = () => { if (document.body.classList.contains("editing")) { if (window.__pickSlot) window.__pickSlot(k); } else if (sl.src) openMem(sl); };
+        tb.append(b);
+      });
+    }
 
     dl.replaceChildren(); di = 0;
     if (!C.details || !C.details.length) { mb.hidden = true; const li = document.createElement("li"); li.textContent = C.ui.emptyDetails; dl.append(li); $("#detcount").textContent = ""; }
     else { mb.hidden = false; if (document.body.classList.contains("editing")) while (di < C.details.length) addDet(); updDet(); }
 
-    if (audio) { audio.pause(); audio = null; }
-    player.classList.remove("off"); empty.hidden = true; seek.value = 0; $("#cur").textContent = "0:00"; $("#dur").textContent = "0:00"; icon.setAttribute("d", PLAY);
-    if (!C.audio.src) off(C.ui.emptyAudio);
-    else {
-      audio = new Audio(C.audio.src); audio.preload = "metadata";
-      audio.onerror = () => off(C.ui.audioError);
-      audio.onloadedmetadata = () => ($("#dur").textContent = fmt(audio.duration));
-      audio.ontimeupdate = () => { seek.value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0; $("#cur").textContent = fmt(audio.currentTime); };
-      audio.onplay = () => { icon.setAttribute("d", PAUSE); play.setAttribute("aria-label", "إيقاف"); };
-      audio.onpause = () => { icon.setAttribute("d", PLAY); play.setAttribute("aria-label", "تشغيل"); };
-      audio.onended = () => { audio.currentTime = 0; };
+    const as = C.audio.src || "";
+    if (as !== audioSrc) {
+      if (audio) { audio.onplay = audio.onpause = audio.ontimeupdate = audio.onerror = audio.onloadedmetadata = audio.onended = null; audio.pause(); audio = null; backFromVoice(); }
+      audioSrc = as;
+      player.classList.remove("off"); empty.hidden = true; seek.value = 0; $("#cur").textContent = "0:00"; $("#dur").textContent = "0:00"; icon.setAttribute("d", PLAY);
+      if (!as) off(C.ui.emptyAudio);
+      else {
+        audio = new Audio(as); audio.preload = "metadata";
+        audio.onerror = () => off(C.ui.audioError);
+        audio.onloadedmetadata = () => ($("#dur").textContent = fmt(audio.duration));
+        audio.ontimeupdate = () => { seek.value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0; $("#cur").textContent = fmt(audio.currentTime); };
+        audio.onplay = () => { icon.setAttribute("d", PAUSE); play.setAttribute("aria-label", "إيقاف"); if (music && !music.paused) { resumeAfterVoice = true; music.pause(); } };
+        audio.onpause = () => { icon.setAttribute("d", PLAY); play.setAttribute("aria-label", "تشغيل"); backFromVoice(); };
+        audio.onended = () => { audio.currentTime = 0; };
+      }
     }
+
+    const ms = C.music.src || "";
+    if (ms !== musicSrc) {
+      if (music) { music.onplay = music.onpause = music.onerror = null; music.pause(); }
+      music = null; musicSrc = ms; musicErr = false;
+      if (ms) { music = new Audio(ms); music.loop = true; music.volume = 0.7; music.preload = "auto"; music.onplay = music.onpause = musicUI; music.onerror = () => { musicErr = true; musicUI(); }; }
+    }
+    mBtn.hidden = !music;
+    dLabel.style.backgroundImage = C.music.cover ? `url("${C.music.cover}")` : ""; dLabel.textContent = C.music.cover ? "" : "♪";
+    musicUI();
 
     $("#letter").replaceChildren(...C.future.paragraphs.map((t) => { const p = document.createElement("p"); p.textContent = t; return p; }));
     nav();
