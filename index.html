@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>هدية كريسماس ليك</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="scene" aria-hidden="true"><i class="bokeh k1"></i><i class="bokeh k2"></i><i class="bokeh k3"></i><i class="bokeh k4"></i><div class="snow"></div></div>
+
+<header id="hud" hidden>
+  <nav id="stations" aria-label="أقسام الرحلة"></nav>
+  <div class="bar"><span id="barfill"></span></div>
+</header>
+
+<main>
+  <section class="screen" id="intro" aria-labelledby="introTitle">
+    <div class="stage" aria-hidden="true"><b></b><b></b>
+<svg class="gift3d" viewBox="0 -40 300 330" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="gFront" x1="0" x2="1"><stop offset="0" stop-color="#7a2335"/><stop offset=".5" stop-color="#a8394b"/><stop offset="1" stop-color="#85293c"/></linearGradient>
+<linearGradient id="gSide" x1="0" x2="1"><stop offset="0" stop-color="#4d1320"/><stop offset="1" stop-color="#6c1e2f"/></linearGradient>
+<linearGradient id="gLidF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bb4d60"/><stop offset="1" stop-color="#963044"/></linearGradient>
+<linearGradient id="gLidS" x1="0" x2="1"><stop offset="0" stop-color="#561624"/><stop offset="1" stop-color="#74202f"/></linearGradient>
+<linearGradient id="gLidT" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a73b4f"/><stop offset="1" stop-color="#cc5f71"/></linearGradient>
+<linearGradient id="gSatin" x1="0" x2="1"><stop offset="0" stop-color="#8a6829"/><stop offset=".2" stop-color="#cfae62"/><stop offset=".5" stop-color="#f8e9b6"/><stop offset=".8" stop-color="#cfae62"/><stop offset="1" stop-color="#8a6829"/></linearGradient>
+<linearGradient id="gBow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc98"/><stop offset=".5" stop-color="#cfae62"/><stop offset="1" stop-color="#946f2c"/></linearGradient>
+<linearGradient id="gBowIn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e5020"/><stop offset="1" stop-color="#b8964a"/></linearGradient>
+<radialGradient id="gKnot" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fbeec2"/><stop offset=".6" stop-color="#cfae62"/><stop offset="1" stop-color="#85632a"/></radialGradient>
+<radialGradient id="gGlow"><stop offset="0" stop-color="#fff3c4"/><stop offset=".4" stop-color="#e8c46a" stop-opacity=".8"/><stop offset="1" stop-color="#cfae62" stop-opacity="0"/></radialGradient>
+<linearGradient id="gBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe29a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></linearGradient>
+<linearGradient id="gInner" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0509"/><stop offset="1" stop-color="#4a1520"/></linearGradient>
+<linearGradient id="gCast" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<radialGradient id="gShadow"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0" result="m"/><feComposite in="m" in2="SourceGraphic" operator="in" result="g"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="g"/></feMerge></filter>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+</defs>
+<!-- ground shadow -->
+<ellipse cx="165" cy="276" rx="128" ry="17" fill="url(#gShadow)"/>
+<ellipse cx="150" cy="272" rx="96" ry="6" fill="#000" opacity=".45" filter="url(#soft)"/>
+<!-- inside of box + golden light -->
+<polygon points="60,150 200,150 240,130 100,130" fill="url(#gInner)" stroke="rgba(255,226,150,.5)" stroke-width="1.2"/>
+<g class="glow"><polygon points="82,140 228,130 212,-34 98,-34" fill="url(#gBeam)" filter="url(#soft)"/><ellipse cx="150" cy="140" rx="95" ry="22" fill="url(#gGlow)"/></g>
+<!-- body -->
+<rect x="60" y="150" width="140" height="120" fill="url(#gFront)" filter="url(#paper)"/>
+<polygon points="200,150 240,130 240,250 200,270" fill="url(#gSide)" filter="url(#paper)"/>
+<rect x="120" y="150" width="20" height="120" fill="url(#gSatin)"/>
+<rect x="120" y="150" width="20" height="120" fill="none" stroke="rgba(70,45,8,.35)" stroke-width=".7"/>
+<rect x="60" y="150" width="140" height="18" fill="url(#gCast)" class="cast"/>
+<path d="M200 150 L240 130 M200 270 L240 250" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+<line x1="200" y1="150" x2="200" y2="270" stroke="rgba(255,200,200,.18)" stroke-width="1.2"/>
+<!-- lid -->
+<g class="lid-g">
+<polygon points="208,108 248,88 248,130 208,150" fill="url(#gLidS)" filter="url(#paper)"/>
+<rect x="52" y="108" width="156" height="42" fill="url(#gLidF)" filter="url(#paper)"/>
+<polygon points="52,108 208,108 248,88 92,88" fill="url(#gLidT)" filter="url(#paper)"/>
+<rect x="52" y="146" width="156" height="4" fill="#000" opacity=".25"/>
+<line x1="52" y1="108" x2="208" y2="108" stroke="rgba(255,215,220,.35)" stroke-width="1.2"/>
+<polygon points="120,108 140,108 180,88 160,88" fill="url(#gSatin)"/>
+<rect x="120" y="108" width="20" height="42" fill="url(#gSatin)"/>
+<rect x="120" y="108" width="20" height="42" fill="none" stroke="rgba(70,45,8,.35)" stroke-width=".7"/>
+<!-- bow -->
+<g class="bow-g">
+<path d="M146 98 C134 112 124 124 110 136 L123 143 L141 126 L152 101Z" fill="url(#gBow)"/>
+<path d="M154 98 C166 112 176 124 190 136 L177 143 L159 126 L148 101Z" fill="url(#gBow)"/>
+<path d="M146 98 C136 110 128 120 118 128 M154 98 C164 110 172 120 182 128" stroke="rgba(80,55,12,.45)" stroke-width="1.2" fill="none"/>
+<path d="M150 94 C118 48 78 54 86 86 C91 106 128 104 150 94Z" fill="url(#gBow)"/>
+<path d="M150 94 C182 48 222 54 214 86 C209 106 172 104 150 94Z" fill="url(#gBow)"/>
+<path d="M146 92 C124 68 100 68 99 85 C101 96 126 98 146 92Z" fill="url(#gBowIn)"/>
+<path d="M154 92 C176 68 200 68 201 85 C199 96 174 98 154 92Z" fill="url(#gBowIn)"/>
+<path d="M146 88 C128 66 106 62 94 74 M154 88 C172 66 194 62 206 74" stroke="rgba(255,246,205,.7)" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+<path d="M146 94 C130 80 112 74 98 80 M154 94 C170 80 188 74 202 80" stroke="rgba(70,45,8,.5)" stroke-width="1.2" fill="none"/>
+<ellipse cx="150" cy="95" rx="12" ry="10" fill="url(#gKnot)"/>
+<path d="M142 92 Q150 88 158 92" stroke="rgba(255,248,215,.8)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+</g>
+</g>
+</svg></div>
+    <h1 id="introTitle" tabindex="-1" data-t="intro.line"></h1>
+    <p data-t="intro.sub"></p>
+    <button class="btn main" id="openGift" data-t="intro.button"></button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="screen" id="hub" aria-labelledby="hubTitle">
+    <p class="names"><span id="fromN"></span> ← <span id="toN"></span></p>
+    <h2 id="hubTitle" tabindex="-1" data-t="hub.title"></h2>
+    <p class="lead" data-t="hub.text"></p>
+    <div class="hubgrid" id="hubgrid"></div>
+  </section>
+
+  <section class="screen" id="memories" aria-labelledby="memTitle">
+    <h2 id="memTitle" tabindex="-1" data-t="memoriesTitle"></h2>
+    <p class="lead" data-t="memoriesHint"></p>
+    <div class="mems" id="mems"></div>
+  </section>
+
+  <section class="screen" id="details" aria-labelledby="detTitle">
+    <h2 id="detTitle" tabindex="-1"></h2>
+    <ul class="detlist" id="detlist" aria-live="polite"></ul>
+    <p class="count" id="detcount"></p>
+    <button class="btn main" id="moreDet">وريني حاجة</button>
+  </section>
+
+  <section class="screen" id="voice" aria-labelledby="voiceTitle">
+    <h2 id="voiceTitle" tabindex="-1" data-t="audio.title"></h2>
+    <p class="lead" data-t="audio.note"></p>
+    <div class="player" id="player">
+      <button class="play" id="playBtn" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path id="playIcon" d="M8 5v14l11-7z"/></svg></button>
+      <div class="track"><input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="شريط التقدم"><div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div></div>
+    </div>
+    <p class="empty" id="voiceEmpty" hidden></p>
+  </section>
+
+  <section class="screen" id="future" aria-labelledby="futTitle">
+    <h2 id="futTitle" tabindex="-1" data-t="future.title"></h2>
+    <div class="letter" id="letter"></div>
+  </section>
+
+  <section class="screen" id="finale" aria-labelledby="finTitle">
+    <h2 id="finTitle" tabindex="-1" data-t="finale.title"></h2>
+    <button class="env" id="env" aria-expanded="false" aria-controls="final">
+      <span class="back"></span><span class="paper"></span><span class="front"></span><span class="flap"></span>
+      <span class="seal" aria-hidden="true"></span>
+    </button>
+    <p class="hint" id="envHint" data-t="finale.hint"></p>
+    <div class="final" id="final" hidden>
+      <p id="finalMsg"></p>
+      <button class="btn main" id="restart" data-t="finale.restart"></button>
+    </div>
+  </section>
+</main>
+
+<footer id="ctrl" hidden>
+  <button class="btn ghost" id="prev">رجوع</button>
+  <button class="btn ghost" id="next">اللي بعده</button>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <button class="close" id="dlgClose" aria-label="إغلاق">×</button>
+  <div class="dimg" id="dlgImg"></div>
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgText"></p>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
