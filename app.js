@@ -56,9 +56,24 @@
   /* الافتتاح */
   /* فرقعة الهدية: لعب وكونفيتي بتطلع من الصندوق */
   const TOYS = ["🧸", "🚗", "🪀", "🎈", "🎮", "🧩", "🪁", "🚂", "🥁", "🎲", "🤖", "🦄", "🎠", "🪅", "🚀", "🎁", "⭐", "🏀"];
+  let boxAnim = null, shakeAnim = null;
   const burst = () => {
     const box = $("#giftImg").offsetWidth ? $("#giftImg") : document.querySelector(".gift3d"), r = box.getBoundingClientRect();
     const ox = r.left + r.width * 0.5, oy = r.top + r.height * 0.36, W = innerWidth, H = innerHeight;
+    if (shakeAnim) { shakeAnim.cancel(); shakeAnim = null; }
+    const bx = $("#giftImg").offsetWidth ? $("#giftWrap") : document.querySelector(".gift3d");
+    if (bx) {
+      const pop = bx.animate([
+        { transform: "scale(1)", filter: "brightness(1)", offset: 0 },
+        { transform: "scale(1.45,.7) translateY(14px)", filter: "brightness(1.5)", offset: 0.22 },
+        { transform: "scale(.78,1.3) translateY(-30px)", filter: "brightness(1.9)", offset: 0.42 },
+        { transform: "scale(1.2) translateY(-8px)", filter: "brightness(1.4)", offset: 0.65 },
+        { transform: "scale(1)", filter: "brightness(1)", offset: 1 }
+      ], { duration: 900, easing: "ease-out", fill: "none" });
+      boxAnim = pop;
+    }
+    const flash = document.createElement("div"); flash.className = "burstflash"; document.body.append(flash);
+    flash.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.12 }, { opacity: 0 }], { duration: 700, easing: "ease-out" }).onfinish = () => flash.remove();
     const layer = document.createElement("div"); layer.className = "burstlayer"; layer.setAttribute("aria-hidden", "true"); document.body.append(layer);
     const mk = (txt, cls) => { const e = document.createElement("span"); e.className = cls; e.textContent = txt; e.style.left = ox + "px"; e.style.top = oy + "px"; layer.append(e); return e; };
     const ring = mk("", "bring"); ring.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: .95 }, { transform: "translate(-50%,-50%) scale(4.5)", opacity: 0 }], { duration: 650, easing: "ease-out", fill: "forwards" });
@@ -92,8 +107,13 @@
     if (music && !userPaused && music.paused) playMusic();
     $("#intro").classList.add("opening");
     $("#status").textContent = C.intro.receiving;
+    const sbx = $("#giftImg").offsetWidth ? $("#giftWrap") : document.querySelector(".gift3d");
+    if (sbx) shakeAnim = sbx.animate([
+      { transform: "rotate(0) scale(1)" }, { transform: "rotate(-6deg) scale(1.03)" }, { transform: "rotate(6deg) scale(1.06)" },
+      { transform: "rotate(-8deg) scale(1.09)" }, { transform: "rotate(8deg) scale(1.12)" }, { transform: "rotate(-10deg) scale(1.15)" }, { transform: "rotate(0) scale(1.18)" }
+    ], { duration: 850, easing: "linear", fill: "forwards" });
     setTimeout(() => { try { burst(); } catch (e) { console.error(e); } }, 850);
-    setTimeout(() => { go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, 3000);
+    setTimeout(() => { document.getAnimations().forEach((an) => { if (an.effect && an.effect.target && an.effect.target.closest && an.effect.target.closest("#intro")) an.cancel(); }); go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, 3000);
   };
 
   /* ذكرياتنا */
