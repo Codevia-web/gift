@@ -1,6 +1,5 @@
 (() => {
   const C = window.CONFIG, $ = (s) => document.querySelector(s);
-  try { const s = localStorage.getItem("giftConfig"); if (s) Object.assign(C, JSON.parse(s)); } catch (e) {}
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const ar = (n) => Number(n).toLocaleString("ar-EG");
   const fill = (s, o) => s.replace(/{(\w+)}/g, (_, k) => o[k]);
@@ -188,5 +187,8 @@
     nav();
   }
   window.__render = render;
-  render(); go(0);
+  (window.CLOUD ? CLOUD.load(C) : Promise.resolve()).then(() => {
+    C.tree = C.tree || { slots: [] }; C.tree.slots = C.tree.slots || []; C.music = C.music || {}; C.audio = C.audio || {};
+    render(); go(0);
+  });
 })();
