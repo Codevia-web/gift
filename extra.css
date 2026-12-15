@@ -12,3 +12,46 @@
 }
 @media (prefers-reduced-motion:reduce){.opening .giftwrap{animation:none}}
 body.owner #edTop{display:inline-flex}
+
+/* ===== موبايل ===== */
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{overflow-x:hidden}
+button,.btn,.tbtn,.slot,.mem,.env,.disc{touch-action:manipulation}
+img{max-width:100%}
+input,textarea,select{font-size:16px} /* يمنع زوم iOS */
+#topbar{padding-top:env(safe-area-inset-top,0)}
+#ctrl{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 6px)}
+.btn,.tbtn{min-height:44px}
+#stations{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;flex-wrap:nowrap}
+#stations::-webkit-scrollbar{display:none}
+#stations button{flex:0 0 auto;white-space:nowrap}
+.treebox{position:relative;width:min(100%,520px);margin-inline:auto}
+.treebox img{display:block;width:100%;height:auto;border-radius:14px}
+dialog{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain}
+dialog img{max-width:100%;height:auto}
+.sheet{max-height:60dvh;overflow:auto;-webkit-overflow-scrolling:touch}
+.player{width:min(100%,420px);margin-inline:auto}
+input[type=range]{min-height:32px}
+
+@media (max-width:640px){
+  .screen{padding-inline:16px;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px));min-height:100dvh}
+  .screen h1{font-size:clamp(26px,8vw,34px);line-height:1.35}
+  .screen h2{font-size:clamp(22px,6.5vw,28px)}
+  .lead,.screen p{font-size:clamp(15px,4.2vw,17px);line-height:1.8}
+  .hubgrid{grid-template-columns:1fr!important;gap:10px}
+  .hubgrid button{min-height:52px;width:100%}
+  .mems{grid-template-columns:repeat(2,1fr)!important;gap:10px}
+  .giftwrap{width:min(78vw,300px)}
+  .env{max-width:92vw}
+  .discwrap{margin-top:14px}
+  #ctrl{gap:8px}
+  #ctrl .btn{flex:1}
+  /* لوحة التعديل تبقى ورقة تحت الشاشة */
+  #ed{left:0!important;right:0!important;top:auto!important;bottom:0!important;width:100%!important;max-width:none!important;max-height:78dvh;border-radius:18px 18px 0 0;overflow:auto;padding-bottom:env(safe-area-inset-bottom,0)}
+  #edBody{max-height:52dvh;overflow:auto}
+  #edFoot{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:6px}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .screen{min-height:auto;padding-top:56px}
+  .giftwrap{width:min(30vh,200px)}
+}
