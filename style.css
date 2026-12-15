@@ -110,11 +110,45 @@ input[type=range]{width:100%;accent-color:var(--gold);height:28px}
 .env .flap{bottom:46%;background:#7f2d3f;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .35s;z-index:3}
 .env .seal{inset:auto;top:42%;left:50%;width:34px;height:34px;margin-left:-17px;border-radius:50%;background:var(--wine);z-index:4;box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(207,174,98,.5);transition:opacity .3s}
 .env[aria-expanded=true] .flap{transform:rotateX(180deg);z-index:0}
-.env[aria-expanded=true] .paper{transform:translateY(-34%)}
+.env[aria-expanded=true] .paper{transform:translateY(-14%)}
+.env.out .paper{transform:translateY(-64%)}
 .env[aria-expanded=true] .seal{opacity:0}
 .env:not([aria-expanded=true]){animation:float 4s ease-in-out infinite}
 @keyframes float{50%{transform:translateY(-8px)}}
 .final{max-width:32rem;margin-top:1rem;animation:in .7s both}
 .final[hidden]{display:none}.final p{color:var(--ink)!important;margin:0 auto 1.2rem}
 
+.gift3d .bsh{transition:opacity .5s}.opening .gift3d .bsh{opacity:0}
+#finale .env{margin-top:5rem}
+.env .seal{background:radial-gradient(circle at 35% 30%,#f3dc98,#cfae62 55%,#8a6829);box-shadow:0 2px 6px rgba(0,0,0,.5),inset 0 0 0 3px rgba(138,104,41,.6)}
+.env[aria-expanded=true] .seal{animation:snap .7s forwards}
+@keyframes snap{30%{transform:scale(1.25) rotate(-14deg);opacity:1}100%{transform:translateY(50px) rotate(40deg) scale(.8);opacity:0}}
+.env .flap{transition:transform .9s cubic-bezier(.4,.1,.3,1),z-index 0s .4s}
+.letterdlg{border:0;background:none;box-shadow:none;padding:1.6rem 1.2rem;width:min(96vw,36rem);max-height:94svh;overflow-x:hidden}
+.letterdlg[open]{animation:unfold .7s cubic-bezier(.2,.9,.3,1)}
+@keyframes unfold{from{opacity:0;transform:translateY(70px) scale(.8) rotateX(35deg)}}
+.sheet{position:relative;isolation:isolate;padding:2.6rem 2.2rem 2rem;filter:drop-shadow(0 16px 22px rgba(0,0,0,.55))}
+.sheet::before{content:"";position:absolute;inset:0;z-index:-1;filter:url(#torn);background:radial-gradient(110% 80% at 18% 8%,#fcf5df,transparent 60%),radial-gradient(90% 80% at 92% 100%,rgba(176,130,60,.38),transparent 60%),repeating-linear-gradient(0deg,rgba(120,90,40,.045) 0 2px,transparent 2px 5px),#f1e3bf;box-shadow:inset 0 0 70px rgba(140,95,35,.5)}
+.letterdlg .sheet p{color:#3a2a18;font-family:Amiri,"Noto Naskh Arabic",serif;font-size:1.35rem;line-height:2.1;margin:0 0 1rem;white-space:pre-line}
+.letterdlg .sheet .sign{text-align:end;color:#7a2335;font-weight:700;font-size:1.5rem;margin:0}
+.lact{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.letterdlg .close{top:.2rem}
+.final .btn{margin:.3rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* لوحة التعديل (?edit=1) */
+#edFab{position:fixed;bottom:.9rem;left:50%;translate:-50% 0;z-index:30;width:44px;height:44px;border-radius:50%;border:1px solid rgba(207,174,98,.5);background:rgba(10,32,24,.85);font-size:1.2rem;opacity:.6}
+#edFab:hover,#edFab:focus-visible{opacity:1}
+#ed{position:fixed;top:0;bottom:0;left:0;width:min(94vw,410px);z-index:40;background:var(--bg2);border-inline-end:1px solid var(--gold);overflow-y:auto;transform:translateX(-105%);transition:transform .35s;font-size:15px;line-height:1.6;display:flex;flex-direction:column}
+#ed.open{transform:none}
+#ed header{display:flex;justify-content:space-between;align-items:center;padding:.7rem 1rem;position:sticky;top:0;background:var(--bg2);z-index:2;border-bottom:1px solid rgba(207,174,98,.25)}
+#ed header b{color:var(--gold)}#edBody{padding:.5rem 1rem;flex:1}
+#ed details{border-bottom:1px solid rgba(207,174,98,.2);padding:.4rem 0}
+#ed summary{cursor:pointer;color:var(--gold);font-weight:700;padding:.3rem 0}
+#ed label{display:block;margin:.5rem 0;font-size:.82rem;color:var(--muted)}
+#ed input,#ed textarea{display:block;width:100%;font:inherit;font-size:.95rem;background:rgba(0,0,0,.28);color:var(--ink);border:1px solid rgba(207,174,98,.3);border-radius:10px;padding:.4rem .6rem}
+#ed .item{border:1px dashed rgba(207,174,98,.35);border-radius:12px;padding:.1rem .6rem .5rem;margin:.6rem 0}
+#ed .sm{min-height:36px;padding:.2rem .9rem;font-size:.85rem;margin:.2rem .2rem .2rem 0}
+#ed .note{font-size:.8rem;color:var(--muted);margin:.4rem 0}
+#edFoot{position:sticky;bottom:0;background:var(--bg2);padding:.7rem 1rem;border-top:1px solid rgba(207,174,98,.25)}
+#edMsg{min-height:1.4em;margin:.3rem 0 0;color:var(--gold);font-size:.85rem}
