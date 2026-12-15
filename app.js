@@ -56,7 +56,7 @@
     const ox = r.left + r.width * 0.5, oy = r.top + r.height * 0.36, W = innerWidth, H = innerHeight;
     const layer = document.createElement("div"); layer.className = "burstlayer"; layer.setAttribute("aria-hidden", "true"); document.body.append(layer);
     const mk = (txt, cls) => { const e = document.createElement("span"); e.className = cls; e.textContent = txt; e.style.left = ox + "px"; e.style.top = oy + "px"; layer.append(e); return e; };
-    const ring = mk("", "bring"); ring.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(5)", opacity: 0 }], { duration: 700, easing: "ease-out" });
+    const ring = mk("", "bring"); ring.animate([{ transform: "translate(-50%,-50%) scale(.3)", opacity: .95 }, { transform: "translate(-50%,-50%) scale(4.5)", opacity: 0 }], { duration: 650, easing: "ease-out", fill: "forwards" });
     const rnd = (a, b) => a + Math.random() * (b - a);
     const n = W < 640 ? 18 : 28;
     for (let i = 0; i < n; i++) {
@@ -64,8 +64,8 @@
       const dx = Math.cos(ang) * pw, up = Math.sin(ang) * pw * 1.15, fall = H * 0.35 + rnd(0, H * 0.25), rot = rnd(-540, 540);
       e.style.fontSize = rnd(30, 52) + "px";
       e.animate([
-        { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0 },
-        { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${up}px)) scale(1.15) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.4 },
+        { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${up}px)) scale(1.15) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.55 },
         { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${up + fall}px)) scale(1) rotate(${rot}deg)`, opacity: 0 }
       ], { duration: rnd(1500, 2200), easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards", delay: rnd(0, 150) });
     }
