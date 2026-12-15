@@ -82,14 +82,6 @@
       btn("شيل الصورة", () => { sl.src = ""; chg(); })));
     body.replaceChildren(
       sec("الأسماء والعناوين", ...names.map(([p, l, a]) => fld(l, p, a))),
-      sec("صورة الصندوق والشجرة",
-        el("p", { className: "note", textContent: "ارفع صورة الصندوق (PNG شفاف) وصورة الشجرة. الاتنين بيتخزنوا على Supabase." }),
-        pngPicker("ارفع صورة الصندوق", 900, "gift", (u) => { C.intro.giftImg = u; }),
-        btn("رجّع الصندوق الأصلي", () => { C.intro.giftImg = ""; chg(); }),
-        imgPicker("ارفع صورة الشجرة", 1400, "tree-bg", (u) => { C.tree.src = u; if (!C.tree.slots.length) C.tree.slots = JSON.parse(JSON.stringify(SLOTS)); }),
-        btn("شيل الشجرة", () => { C.tree.src = ""; chg(); }),
-        btn("رجّع مواضع الإطارات", () => { const old = C.tree.slots; C.tree.slots = JSON.parse(JSON.stringify(SLOTS)).map((s, i) => Object.assign(s, old[i] ? { src: old[i].src, title: old[i].title, text: old[i].text } : {})); chg(); }),
-        el("p", { className: "note", textContent: (C.intro.giftImg ? "الصندوق ✓ " : "") + (C.tree.src ? "الشجرة ✓" : "") })),
       sec("شجرة الصور (١٢ إطار)", el("p", { className: "note", textContent: "تقدر كمان تدوس مباشرة على أي إطار في الشجرة وانت في وضع التعديل وترفع صورته." }), ...slots),
       sec("الموسيقى (القرص)", fld("اسم الأغنية", "music.title"),
         filePicker("ارفع الأغنية (mp3 / m4a)", "music", (u) => { C.music.src = u; }),

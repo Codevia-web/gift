@@ -196,6 +196,7 @@
   }
   window.__render = render;
   (window.CLOUD ? CLOUD.load(C) : Promise.resolve()).then(() => {
+    if (window.__applyDefaults) window.__applyDefaults();
     C.tree = C.tree || { slots: [] }; C.tree.slots = C.tree.slots || []; C.music = C.music || {}; C.audio = C.audio || {};
     try { render(); } catch (e) { console.error(e); }
     go(0);
