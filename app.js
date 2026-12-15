@@ -87,8 +87,8 @@
     if (music && !userPaused && music.paused) playMusic();
     $("#intro").classList.add("opening");
     $("#status").textContent = C.intro.receiving;
-    if (!reduce) setTimeout(burst, 850);
-    setTimeout(() => { go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, reduce ? 300 : 3000);
+    setTimeout(() => { try { burst(); } catch (e) { console.error(e); } }, 850);
+    setTimeout(() => { go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, 3000);
   };
 
   /* ذكرياتنا */
