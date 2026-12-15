@@ -91,7 +91,7 @@
     for (let i = 0; i < n; i++) {
       const e = mk(TOYS[i % TOYS.length], "toy"), ang = rnd(-Math.PI * 0.95, -Math.PI * 0.05), pw = rnd(0.35, 1) * Math.min(W, 700) * 0.55;
       const dx = Math.cos(ang) * pw, up = Math.sin(ang) * pw * 1.15, fall = H * 0.35 + rnd(0, H * 0.25), rot = rnd(-540, 540);
-      e.style.fontSize = rnd(30, 52) + "px";
+      e.style.fontSize = rnd(30, 52) * (W < 640 ? 0.72 : 1) + "px";
       e.animate([
         { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 1 },
         { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${up}px)) scale(1.15) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.55 },
