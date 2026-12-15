@@ -1,6 +1,8 @@
 /* defaults.js: بيكمّل أي مفتاح ناقص في config.js بقيمة افتراضية (ما بيمسحش اللي موجود) */
 (() => {
-  const SLOTS = [[37.9,20.7,-2],[52.2,21.1,2],[31.6,34.4,-4],[45.1,34.8,0],[58.9,34.5,4],[30.7,49.8,-4],[45.1,51.5,0],[59.7,50,4],[23.7,64,-4],[37.6,66.6,-1],[52.7,66.4,2],[66.6,64,4]].map(([x, y, r]) => ({ x, y, r, src: "", title: "", text: "" }));
+  const GEO = [[42.8,23.4,4.8],[57,23.9,-3.6],[36.3,37.9,5.7],[49.9,38.7,0],[63.6,37.3,-4.7],[35.3,53.2,4.9],[49.9,54.3,0],[64.4,52.7,-5.7],[28.7,66.6,5.7],[42.4,69.1,3.2],[57.5,69.1,-3.5],[71.3,66.8,-6.3]];
+  const geo = ([x, y, r]) => ({ x, y, r, w: 9, h: 6.6, v: 2 });
+  const SLOTS = GEO.map((g) => Object.assign(geo(g), { src: "", title: "", text: "" }));
   const D = {
     title: "هدية كريسماس ليك", fromName: "أنا", toName: "إنتِ",
     intro: { giftImg: "gift-box.png", line: "عندي ليكي هدية", sub: "جهزتها مخصوص عشانك", button: "افتحي الهدية", receiving: "بنفتح الهدية…" },
@@ -30,6 +32,8 @@
     if (!C.intro.giftImg) C.intro.giftImg = D.intro.giftImg;
     if (!C.tree.src) C.tree.src = D.tree.src;
     if (!C.tree.slots || !C.tree.slots.length) C.tree.slots = JSON.parse(JSON.stringify(SLOTS));
+    /* تحديث مواضع الإطارات القديمة مع الإبقاء على الصور والنصوص */
+    C.tree.slots = C.tree.slots.map((s, k) => (s.v === 2 || !GEO[k]) ? s : Object.assign({}, s, geo(GEO[k])));
   };
   window.__applyDefaults = apply; apply();
 
