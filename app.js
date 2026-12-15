@@ -49,12 +49,46 @@
   $("#next").onclick = () => go(cur + 1);
 
   /* الافتتاح */
+  /* فرقعة الهدية: لعب وكونفيتي بتطلع من الصندوق */
+  const TOYS = ["🧸", "🚗", "🪀", "🎈", "🎮", "🧩", "🪁", "🚂", "🥁", "🎲", "🤖", "🦄", "🎠", "🪅", "🚀", "🎁", "⭐", "🏀"];
+  const burst = () => {
+    const box = $("#giftImg").offsetWidth ? $("#giftImg") : document.querySelector(".gift3d"), r = box.getBoundingClientRect();
+    const ox = r.left + r.width * 0.5, oy = r.top + r.height * 0.36, W = innerWidth, H = innerHeight;
+    const layer = document.createElement("div"); layer.className = "burstlayer"; layer.setAttribute("aria-hidden", "true"); document.body.append(layer);
+    const mk = (txt, cls) => { const e = document.createElement("span"); e.className = cls; e.textContent = txt; e.style.left = ox + "px"; e.style.top = oy + "px"; layer.append(e); return e; };
+    const ring = mk("", "bring"); ring.animate([{ transform: "translate(-50%,-50%) scale(.2)", opacity: 1 }, { transform: "translate(-50%,-50%) scale(5)", opacity: 0 }], { duration: 700, easing: "ease-out" });
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    const n = W < 640 ? 18 : 28;
+    for (let i = 0; i < n; i++) {
+      const e = mk(TOYS[i % TOYS.length], "toy"), ang = rnd(-Math.PI * 0.95, -Math.PI * 0.05), pw = rnd(0.35, 1) * Math.min(W, 700) * 0.55;
+      const dx = Math.cos(ang) * pw, up = Math.sin(ang) * pw * 1.15, fall = H * 0.35 + rnd(0, H * 0.25), rot = rnd(-540, 540);
+      e.style.fontSize = rnd(30, 52) + "px";
+      e.animate([
+        { transform: "translate(-50%,-50%) scale(.2) rotate(0deg)", opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx * 0.55}px), calc(-50% + ${up}px)) scale(1.15) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.4 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${up + fall}px)) scale(1) rotate(${rot}deg)`, opacity: 0 }
+      ], { duration: rnd(1500, 2200), easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards", delay: rnd(0, 150) });
+    }
+    const COL = ["#f3dc98", "#e8566b", "#fff", "#7fd1a0", "#8ec5ff", "#ffb86b"];
+    for (let i = 0; i < 40; i++) {
+      const e = mk("", "conf"), ang = rnd(-Math.PI, 0), pw = rnd(80, Math.min(W, 600) * 0.6);
+      e.style.background = COL[i % COL.length];
+      e.animate([
+        { transform: "translate(-50%,-50%) scale(.3)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * pw}px), calc(-50% + ${Math.sin(ang) * pw}px)) rotate(${rnd(0, 360)}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(calc(-50% + ${Math.cos(ang) * pw * 1.15}px), calc(-50% + ${Math.sin(ang) * pw + H * 0.4}px)) rotate(${rnd(360, 900)}deg)`, opacity: 0 }
+      ], { duration: rnd(1300, 2000), easing: "ease-out", fill: "forwards" });
+    }
+    setTimeout(() => layer.remove(), 2600);
+  };
+
   $("#openGift").onclick = () => {
     $("#openGift").disabled = true;
     if (music && !userPaused && music.paused) playMusic();
     $("#intro").classList.add("opening");
     $("#status").textContent = C.intro.receiving;
-    setTimeout(() => { go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, reduce ? 300 : 1800);
+    if (!reduce) setTimeout(burst, 850);
+    setTimeout(() => { go(1); $("#intro").classList.remove("opening"); $("#status").textContent = ""; $("#openGift").disabled = false; }, reduce ? 300 : 3000);
   };
 
   /* ذكرياتنا */
