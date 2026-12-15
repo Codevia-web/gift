@@ -128,9 +128,11 @@
 
     /* صورة الصندوق (من Supabase) بدل الرسمة لو اترفعت */
     const gi = $("#giftImg"), gs = $("#intro .stage"), gsrc = (C.intro && C.intro.giftImg) || "";
-    $("#giftTag").textContent = C.toName;
+    if (gi && gs) {
+    if ($("#giftTag")) $("#giftTag").textContent = C.toName;
     if (gsrc) { if (gi.getAttribute("src") !== gsrc) { gi.onload = () => gs.classList.add("hasimg"); gi.onerror = () => gs.classList.remove("hasimg"); gi.src = gsrc; } }
     else { gi.removeAttribute("src"); gs.classList.remove("hasimg"); }
+    }
 
     stations.replaceChildren(...order.slice(1).map((id, i) => { const b = document.createElement("button"); b.textContent = C.stations[i] || id; b.onclick = () => go(i + 1); return b; }));
     hg.replaceChildren(...[["memories", C.memoriesTitle], ["details", C.detailsTitle], ["voice", C.audio.title], ["future", C.future.title], ["finale", C.finale.title]].map(([id, label]) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => go(order.indexOf(id)); return b; }));
@@ -195,6 +197,7 @@
   window.__render = render;
   (window.CLOUD ? CLOUD.load(C) : Promise.resolve()).then(() => {
     C.tree = C.tree || { slots: [] }; C.tree.slots = C.tree.slots || []; C.music = C.music || {}; C.audio = C.audio || {};
-    render(); go(0);
+    try { render(); } catch (e) { console.error(e); }
+    go(0);
   });
 })();
