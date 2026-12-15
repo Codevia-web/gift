@@ -126,6 +126,12 @@
     const tg = $("#tagN"); tg.textContent = "إلى " + C.toName;
     requestAnimationFrame(() => { try { tg.removeAttribute("textLength"); if (tg.getComputedTextLength() > 46) { tg.setAttribute("textLength", 46); tg.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {} });
 
+    /* صورة الصندوق (من Supabase) بدل الرسمة لو اترفعت */
+    const gi = $("#giftImg"), gs = $("#intro .stage"), gsrc = (C.intro && C.intro.giftImg) || "";
+    $("#giftTag").textContent = C.toName;
+    if (gsrc) { if (gi.getAttribute("src") !== gsrc) { gi.onload = () => gs.classList.add("hasimg"); gi.onerror = () => gs.classList.remove("hasimg"); gi.src = gsrc; } }
+    else { gi.removeAttribute("src"); gs.classList.remove("hasimg"); }
+
     stations.replaceChildren(...order.slice(1).map((id, i) => { const b = document.createElement("button"); b.textContent = C.stations[i] || id; b.onclick = () => go(i + 1); return b; }));
     hg.replaceChildren(...[["memories", C.memoriesTitle], ["details", C.detailsTitle], ["voice", C.audio.title], ["future", C.future.title], ["finale", C.finale.title]].map(([id, label]) => { const b = document.createElement("button"); b.textContent = label; b.onclick = () => go(order.indexOf(id)); return b; }));
 

@@ -30,14 +30,14 @@
 
   /* رفع الملفات على Supabase Storage */
   const needLogin = () => { say("سجّل دخول الأول."); build(); };
-  const shrink = (file, max) => new Promise((res, rej) => {
+  const shrink = (file, max, type = "image/jpeg") => new Promise((res, rej) => {
     const r = new FileReader(); r.onerror = rej;
     r.onload = () => {
       const im = new Image(); im.onerror = rej;
       im.onload = () => {
         const s = Math.min(1, max / Math.max(im.width, im.height)), c = el("canvas", { width: Math.round(im.width * s), height: Math.round(im.height * s) });
         c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        c.toBlob((b) => (b ? res(b) : rej(new Error("canvas"))), "image/jpeg", 0.85);
+        c.toBlob((b) => (b ? res(b) : rej(new Error("canvas"))), type, 0.85);
       };
       im.src = r.result;
     };
@@ -49,6 +49,11 @@
     catch (e) { if (e.message === "login") needLogin(); else say("الرفع فشل: " + e.message); return null; }
   };
   const upImg = (file, max, folder) => guard(async () => CL.upload(await shrink(file, max), "jpg", "image/jpeg", folder));
+  const upPng = (file, max, folder) => guard(async () => CL.upload(await shrink(file, max, "image/png"), "png", "image/png", folder));
+  const pngPicker = (label, max, folder, assign) => picker(label, "image/*", async (f) => { const u = await upPng(f, max, folder); if (u) { assign(u); chg(); } });
+  /* مواضع الـ١٢ إطار على صورة الشجرة (نسب مئوية) */
+  const SLOTS = [[37.9,20.7,-2],[52.2,21.1,2],[31.6,34.4,-4],[45.1,34.8,0],[58.9,34.5,4],[30.7,49.8,-4],[45.1,51.5,0],[59.7,50],[23.7,64,-4],[37.6,66.6,-1],[52.7,66.4,2],[66.6,64,4]].map(([x, y, r]) => ({ x, y, r, src: "", title: "", text: "" }));
+  SLOTS[7].r = 4;
   const upFile = (file, folder) => guard(() => CL.upload(file, (file.name.split(".").pop() || "bin"), file.type, folder));
   const picker = (label, accept, onFile) => el("label", {}, label, el("input", { type: "file", accept, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await onFile(f); } }));
   const imgPicker = (label, max, folder, assign) => picker(label, "image/*", async (f) => { const u = await upImg(f, max, folder); if (u) { assign(u); chg(); } });
@@ -77,6 +82,14 @@
       btn("شيل الصورة", () => { sl.src = ""; chg(); })));
     body.replaceChildren(
       sec("الأسماء والعناوين", ...names.map(([p, l, a]) => fld(l, p, a))),
+      sec("صورة الصندوق والشجرة",
+        el("p", { className: "note", textContent: "ارفع صورة الصندوق (PNG شفاف) وصورة الشجرة. الاتنين بيتخزنوا على Supabase." }),
+        pngPicker("ارفع صورة الصندوق", 900, "gift", (u) => { C.intro.giftImg = u; }),
+        btn("رجّع الصندوق الأصلي", () => { C.intro.giftImg = ""; chg(); }),
+        imgPicker("ارفع صورة الشجرة", 1400, "tree-bg", (u) => { C.tree.src = u; if (!C.tree.slots.length) C.tree.slots = JSON.parse(JSON.stringify(SLOTS)); }),
+        btn("شيل الشجرة", () => { C.tree.src = ""; chg(); }),
+        btn("رجّع مواضع الإطارات", () => { const old = C.tree.slots; C.tree.slots = JSON.parse(JSON.stringify(SLOTS)).map((s, i) => Object.assign(s, old[i] ? { src: old[i].src, title: old[i].title, text: old[i].text } : {})); chg(); }),
+        el("p", { className: "note", textContent: (C.intro.giftImg ? "الصندوق ✓ " : "") + (C.tree.src ? "الشجرة ✓" : "") })),
       sec("شجرة الصور (١٢ إطار)", el("p", { className: "note", textContent: "تقدر كمان تدوس مباشرة على أي إطار في الشجرة وانت في وضع التعديل وترفع صورته." }), ...slots),
       sec("الموسيقى (القرص)", fld("اسم الأغنية", "music.title"),
         filePicker("ارفع الأغنية (mp3 / m4a)", "music", (u) => { C.music.src = u; }),
