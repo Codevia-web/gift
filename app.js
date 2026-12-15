@@ -58,8 +58,8 @@
   const TOYS = ["🧸", "🚗", "🪀", "🎈", "🎮", "🧩", "🪁", "🚂", "🥁", "🎲", "🤖", "🦄", "🎠", "🪅", "🚀", "🎁", "⭐", "🏀"];
   let boxAnim = null, shakeAnim = null;
   const burst = () => {
-    const box = $("#giftImg").offsetWidth ? $("#giftImg") : document.querySelector(".gift3d"), r = box.getBoundingClientRect();
-    const ox = r.left + r.width * 0.5, oy = r.top + r.height * 0.36, W = innerWidth, H = innerHeight;
+    const hasImg = !!$("#giftImg").offsetWidth, box = hasImg ? $("#giftWrap") : document.querySelector(".gift3d"), r = box.getBoundingClientRect();
+    const ox = r.left + r.width * 0.5, oy = r.top + r.height * (hasImg ? 0.42 : 0.36), W = innerWidth, H = innerHeight;
     if (shakeAnim) { shakeAnim.cancel(); shakeAnim = null; }
     const bx = $("#giftImg").offsetWidth ? $("#giftWrap") : document.querySelector(".gift3d");
     if (bx) {
@@ -71,6 +71,15 @@
         { transform: "scale(1)", filter: "brightness(1)", offset: 1 }
       ], { duration: 900, easing: "ease-out", fill: "none" });
       boxAnim = pop;
+    }
+    if (hasImg) {
+      $("#giftLid").animate([
+        { transform: "translate(0,0) rotate(0deg)", opacity: 1, offset: 0 },
+        { transform: "translate(8%,-95%) rotate(16deg)", opacity: 1, offset: 0.4 },
+        { transform: "translate(40%,-30%) rotate(48deg)", opacity: 1, offset: 0.75 },
+        { transform: "translate(62%,70%) rotate(85deg)", opacity: 0, offset: 1 }
+      ], { duration: 1500, easing: "cubic-bezier(.25,.7,.35,1)", fill: "forwards" });
+      $("#giftGlow").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: "forwards" });
     }
     const flash = document.createElement("div"); flash.className = "burstflash"; document.body.append(flash);
     flash.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.12 }, { opacity: 0 }], { duration: 700, easing: "ease-out" }).onfinish = () => flash.remove();
@@ -185,12 +194,13 @@
     const tg = $("#tagN"); tg.textContent = "إلى " + C.toName;
     requestAnimationFrame(() => { try { tg.removeAttribute("textLength"); if (tg.getComputedTextLength() > 46) { tg.setAttribute("textLength", 46); tg.setAttribute("lengthAdjust", "spacingAndGlyphs"); } } catch (e) {} });
 
-    /* صورة الصندوق (من Supabase) بدل الرسمة لو اترفعت */
-    const gi = $("#giftImg"), gs = $("#intro .stage"), gsrc = (C.intro && C.intro.giftImg) || "";
+    /* الصندوق: غطا + جسم (صور ثابتة) */
+    const gi = $("#giftImg"), gs = $("#intro .stage");
     if (gi && gs) {
-    if ($("#giftTag")) $("#giftTag").textContent = C.toName;
-    if (gsrc) { if (gi.getAttribute("src") !== gsrc) { gi.onload = () => gs.classList.add("hasimg"); gi.onerror = () => gs.classList.remove("hasimg"); gi.src = gsrc; } }
-    else { gi.removeAttribute("src"); gs.classList.remove("hasimg"); }
+      if ($("#giftTag")) $("#giftTag").textContent = C.toName;
+      const ok = () => gs.classList.add("hasimg");
+      gi.onerror = () => gs.classList.remove("hasimg");
+      if (gi.complete && gi.naturalWidth) ok(); else gi.onload = ok;
     }
 
     stations.replaceChildren(...order.slice(1).map((id, i) => { const b = document.createElement("button"); b.textContent = C.stations[i] || id; b.onclick = () => go(i + 1); return b; }));

@@ -129,7 +129,7 @@ body.owner #edTop{display:inline-flex;align-items:center}
 #finale .env .flap{left:0;right:0;top:0;height:58%;z-index:4;transform-origin:50% 0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1),z-index 0s .35s}
 #finale .env .flap::before,#finale .env .flap::after{content:"";position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;clip-path:polygon(0 0,100% 0,50% 100%)}
 #finale .env .flap::before{background:var(--grain),linear-gradient(180deg,#fbf2dc 0,#efe0bd 70%,#e1cd9f)}
-#finale .env .flap::after{transform:rotateX(180deg);background:var(--grain),linear-gradient(225deg,rgba(255,255,255,.07) 25%,transparent 25%) 0 0/22px 22px,linear-gradient(135deg,rgba(255,255,255,.07) 25%,transparent 25%) 0 0/22px 22px,linear-gradient(0deg,#5a1626,#80283a)}
+#finale .env .flap::after{transform:rotateX(180deg);clip-path:polygon(0 100%,100% 100%,50% 0);background:var(--grain),linear-gradient(225deg,rgba(255,255,255,.07) 25%,transparent 25%) 0 0/22px 22px,linear-gradient(135deg,rgba(255,255,255,.07) 25%,transparent 25%) 0 0/22px 22px,linear-gradient(0deg,#5a1626,#80283a)}
 #finale .env[aria-expanded="true"] .flap{transform:rotateX(180deg);z-index:1}
 
 /* ختم الشمع */
@@ -146,3 +146,10 @@ body.owner #edTop{display:inline-flex;align-items:center}
 #finale .env[aria-expanded="true"] .paper{transform:translateY(-36%)}
 #finale .env.out .paper{transform:translateY(-70%) scale(1.04)}
 @media (prefers-reduced-motion:reduce){#finale .env,#finale .env .paper,#finale .env .flap{transition-duration:.01s}}
+
+
+/* الصندوق: جسم + غطا + داخل منوّر */
+.giftwrap .giftin{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none}
+.giftbody{display:block;position:relative;z-index:1;width:100%;height:auto;filter:drop-shadow(0 18px 18px rgba(0,0,0,.45))}
+.giftlid{position:absolute;inset:0;z-index:2;transform-origin:50% 55%;pointer-events:none}
+.giftlid .giftimg{display:block;width:100%;height:auto;filter:drop-shadow(0 8px 8px rgba(0,0,0,.3))}

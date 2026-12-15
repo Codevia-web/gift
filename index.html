@@ -91,7 +91,16 @@
 </g>
 </g>
 </svg>
-<div class="giftwrap" id="giftWrap"><img class="giftimg" id="giftImg" alt="" decoding="async"><span class="gifttag" id="giftTag"></span></div></div>
+<div class="giftwrap" id="giftWrap">
+<svg class="giftin" id="giftIn" viewBox="0 0 1024 1024" aria-hidden="true"><defs>
+<linearGradient id="gwIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12030a"/><stop offset="1" stop-color="#3a1019"/></linearGradient>
+<radialGradient id="gwGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#e8c46a" stop-opacity=".9"/><stop offset="1" stop-color="#cfae62" stop-opacity="0"/></radialGradient>
+<linearGradient id="gwBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe29a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></linearGradient>
+<filter id="gwBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<polygon points="137,425 512,560 888,436 513,301" fill="url(#gwIn)"/>
+<g id="giftGlow" style="opacity:0"><polygon points="230,440 800,440 700,-380 330,-380" fill="url(#gwBeam)" filter="url(#gwBlur)"/><polygon points="137,425 512,560 888,436 513,301" fill="url(#gwGlow)"/></g></svg>
+<img class="giftbody" id="giftBody" src="gift-body.png" alt="" decoding="async">
+<div class="giftlid" id="giftLid"><img class="giftimg" id="giftImg" src="gift-lid.png" alt="" decoding="async"><span class="gifttag" id="giftTag"></span></div></div></div>
     <h1 id="introTitle" tabindex="-1" data-t="intro.line"></h1>
     <p data-t="intro.sub"></p>
     <button class="btn main" id="openGift" data-t="intro.button"></button>
