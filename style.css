@@ -29,7 +29,7 @@ body.owner #hud{padding-inline-start:9.6rem}
 .bar{height:3px;background:rgba(255,255,255,.1);border-radius:3px;margin-top:2px}
 #barfill{display:block;height:100%;width:0;background:linear-gradient(270deg,var(--gold),var(--wine));border-radius:3px;transition:width .5s}
 main{max-width:46rem;margin:0 auto}
-.screen{display:none;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100svh;padding:5.5rem 1.4rem 6rem}
+.screen{display:none;flex-direction:column;align-items:flex-start;justify-content:center;min-height:100svh;padding:5.5rem 1.4rem 7rem}
 .screen.on{display:flex;animation:in .6s both}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 #intro{align-items:center;text-align:center}#intro p{margin-inline:auto}
@@ -39,7 +39,7 @@ main{max-width:46rem;margin:0 auto}
 .btn.main{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700;padding-inline:2rem}
 .btn.main:hover{background:#e6cd8c}
 .btn:disabled{opacity:.35;cursor:default}
-#ctrl{position:fixed;bottom:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;padding:.8rem 1rem;background:linear-gradient(transparent,var(--bg) 60%)}
+#ctrl{position:fixed;bottom:0;inset-inline:0;z-index:5;display:flex;justify-content:space-between;padding:.8rem 1rem 1.9rem;background:linear-gradient(transparent,var(--bg) 60%)}
 
 /* هدية الافتتاح */
 .stage{position:relative;width:min(62vw,260px);aspect-ratio:1;margin-bottom:1.5rem;display:grid;place-items:center}
@@ -182,3 +182,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:28px}
 body.editing .slot{outline:2px dashed var(--gold);outline-offset:-2px;background:rgba(207,174,98,.18)}
 body.editing .slot:not(.has)::after{content:"+";color:var(--gold);font-size:1.4rem;font-weight:700}
 .treehint{align-self:center;text-align:center;margin:.2rem 0 1.4rem!important}
+
+/* إمضاء الشركة */
+#sign{position:fixed;bottom:.35rem;inset-inline:0;z-index:6;text-align:center;font-size:.78rem;line-height:1.4;color:var(--muted);opacity:.8;pointer-events:none}
+#sign b{color:var(--gold);letter-spacing:.06em;font-weight:700}
