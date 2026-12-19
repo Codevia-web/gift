@@ -2,10 +2,25 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f18">
+<meta name="description" content="عندي ليكي هدية 🎁 افتحيها">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:title" content="هدية كريسماس ليك 🎁">
+<meta property="og:description" content="عندي ليكي هدية جهزتها مخصوص عشانك. افتحيها!">
+<meta property="og:url" content="https://codevia-web.github.io/gift/">
+<meta property="og:image" content="https://codevia-web.github.io/gift/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="صندوق هدية وشجرة كريسماس">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://codevia-web.github.io/gift/og-image.jpg">
 <title>هدية كريسماس ليك</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="extra.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="torn" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="8"/></filter></svg>
@@ -88,7 +103,17 @@
 <path d="M142 92 Q150 88 158 92" stroke="rgba(255,248,215,.8)" stroke-width="1.4" fill="none" stroke-linecap="round"/>
 </g>
 </g>
-</svg></div>
+</svg>
+<div class="giftwrap" id="giftWrap">
+<svg class="giftin" id="giftIn" viewBox="0 0 1024 1024" aria-hidden="true"><defs>
+<linearGradient id="gwIn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12030a"/><stop offset="1" stop-color="#3a1019"/></linearGradient>
+<radialGradient id="gwGlow" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#fff6cf"/><stop offset=".45" stop-color="#e8c46a" stop-opacity=".9"/><stop offset="1" stop-color="#cfae62" stop-opacity="0"/></radialGradient>
+<linearGradient id="gwBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe29a" stop-opacity=".95"/><stop offset="1" stop-color="#ffe29a" stop-opacity="0"/></linearGradient>
+<filter id="gwBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter></defs>
+<polygon points="137,425 512,560 888,436 513,301" fill="url(#gwIn)"/>
+<g id="giftGlow" style="opacity:0"><polygon points="230,440 800,440 700,-380 330,-380" fill="url(#gwBeam)" filter="url(#gwBlur)"/><polygon points="137,425 512,560 888,436 513,301" fill="url(#gwGlow)"/></g></svg>
+<img class="giftbody" id="giftBody" src="gift-body.png" alt="" decoding="async">
+<div class="giftlid" id="giftLid"><img class="giftimg" id="giftImg" src="gift-lid.png" alt="" decoding="async"><span class="gifttag" id="giftTag"></span></div></div></div>
     <h1 id="introTitle" tabindex="-1" data-t="intro.line"></h1>
     <p data-t="intro.sub"></p>
     <button class="btn main" id="openGift" data-t="intro.button"></button>
@@ -165,9 +190,11 @@
   <div class="lact"><button class="btn" id="lClose"></button> <button class="btn main" id="lRestart"></button></div>
 </dialog>
 
-<footer id="sign"><span>صُنع بحب بواسطة</span> <b dir="ltr">codevia</b></footer>
+<footer id="sign"><img src="codevia-logo.svg" alt="" width="22" height="22" decoding="async"><span>صُنع بحب بواسطة</span> <b dir="ltr">codevia</b></footer>
 
 <script src="config.js"></script>
+<script src="defaults.js"></script>
+<script src="cloud.js"></script>
 <script src="app.js"></script>
 <script src="editor.js"></script>
 </body>

@@ -1,119 +1,134 @@
 (() => {
   const qs = new URLSearchParams(location.search);
-  const C = window.CONFIG;
-  let started = false;
-  const isOwner = () => { try { return localStorage.getItem("giftOwner") === "1"; } catch (e) { return false; } };
-  const setOwner = (v) => { try { v ? localStorage.setItem("giftOwner", "1") : localStorage.removeItem("giftOwner"); } catch (e) {} };
+  /* القلم ظاهر دايمًا. ?edit=off بيخبّيه على الجهاز ده، و?edit بيرجّعه */
+  try {
+    if (qs.get("edit") === "off") localStorage.setItem("giftHideEdit", "1");
+    else if (qs.has("edit")) localStorage.removeItem("giftHideEdit");
+    if (localStorage.getItem("giftHideEdit") === "1") return;
+  } catch (e) {}
+  document.body.classList.add("owner");
+  const C = window.CONFIG, R = () => window.__render(), CL = window.CLOUD;
+  const el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+  const get = (o, p) => p.split(".").reduce((a, k) => a && a[k], o);
+  const set = (o, p, v) => { const ks = p.split("."), l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
+  const $ = (id) => document.getElementById(id);
+  const msg = el("p", { id: "edMsg", role: "status" });
+  const say = (t) => { msg.textContent = t; };
+  let dirty = false;
+  const mark = () => { if (!dirty) { dirty = true; say("فيه تعديلات لسه ما اتحفظتش. دوس حفظ ونشر."); } };
+  const chg = () => { mark(); build(); R(); };
+  window.addEventListener("beforeunload", (e) => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
 
-  if (qs.get("edit") === "off") { setOwner(false); return; }
-  if (qs.has("edit")) setOwner(true);
-  if (qs.has("edit") || isOwner()) return init();
+  const fld = (label, path, area) => {
+    const i = el(area ? "textarea" : "input", { value: get(C, path) || "" }); if (area) i.rows = 3;
+    i.oninput = () => { set(C, path, i.value); mark(); R(); };
+    return el("label", {}, label, i);
+  };
+  const btn = (txt, fn, cls = "btn sm") => el("button", { textContent: txt, onclick: fn, className: cls, type: "button" });
+  const sec = (title, ...k) => el("details", {}, el("summary", { textContent: title }), ...k);
+  const list = (arr, path, label, area) => arr.map((_, k) => el("div", { className: "item" }, fld(label, `${path}.${k}`, area), btn("حذف", () => { arr.splice(k, 1); chg(); })));
 
-  /* فتح التعديل من جوا الموقع: دوس ٥ مرات ورا بعض على عنوان الصفحة الأولى */
-  let n = 0, t = 0;
-  document.addEventListener("click", (e) => {
-    if (started || !e.target.closest("#introTitle")) return;
-    const now = Date.now(); n = now - t < 1500 ? n + 1 : 1; t = now;
-    if (n >= 5) { setOwner(true); init(); }
-  });
-
-  function init() {
-    if (started) return; started = true;
-    document.body.classList.add("owner");
-    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-
-    const R = () => { window.__render(); autosave(); };
-    const $ = (id) => document.getElementById(id);
-    const el = (tag, p = {}, ...k) => { const e = Object.assign(document.createElement(tag), p); e.append(...k); return e; };
-    const get = (o, p) => p.split(".").reduce((a, k) => a && a[k], o);
-    const set = (o, p, v) => { const ks = p.split("."), l = ks.pop(); ks.reduce((a, k) => a[k], o)[l] = v; };
-    const msg = el("p", { id: "edMsg", role: "status" });
-    const say = (t) => { msg.textContent = t; };
-
-    /* حفظ تلقائي: النصوص في localStorage، والصور والأغاني في IndexedDB */
-    let timer = 0;
-    function autosave() { clearTimeout(timer); timer = setTimeout(() => save(true), 400); }
-    function save(auto) {
-      try { localStorage.setItem("giftConfig", JSON.stringify(C)); say(auto ? "اتحفظ تلقائيًا ✓" : "اتحفظ في المتصفح ✓"); }
-      catch (e) { say("المساحة امتلت. شيل شوية صور قديمة."); }
-    }
-
-    /* رفع الملفات */
-    const toBlob = (file, max) => new Promise((res, rej) => {
-      const url = URL.createObjectURL(file), im = new Image();
+  /* رفع الملفات على Supabase Storage */
+  const needLogin = () => { say("سجّل دخول الأول."); build(); };
+  const shrink = (file, max, type = "image/jpeg") => new Promise((res, rej) => {
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => {
+      const im = new Image(); im.onerror = rej;
       im.onload = () => {
         const s = Math.min(1, max / Math.max(im.width, im.height)), c = el("canvas", { width: Math.round(im.width * s), height: Math.round(im.height * s) });
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-        c.toBlob((b) => (b ? res(b) : rej(new Error("blob"))), "image/jpeg", 0.85);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        c.toBlob((b) => (b ? res(b) : rej(new Error("canvas"))), type, 0.85);
       };
-      im.onerror = () => rej(new Error("img")); im.src = url;
-    });
-    const putImg = async (file, max = 1000) => { try { return await window.__media.add(await toBlob(file, max)); } catch (e) { say("ماقدرتش أحفظ الصورة. جرب صورة تانية."); return null; } };
-    const putFile = async (file) => { try { return await window.__media.add(file); } catch (e) { say("ماقدرتش أحفظ الملف على الجهاز."); return null; } };
-    const upload = (label, accept, apply) => el("label", {}, label, el("input", { type: "file", accept, onchange: async (e) => { const f = e.target.files[0]; if (!f) return; const id = await apply(f); if (id) { build(); R(); } } }));
-
-    const fld = (label, path, area) => {
-      const i = el(area ? "textarea" : "input", { value: get(C, path) || "" }); if (area) i.rows = 3;
-      i.oninput = () => { set(C, path, i.value); R(); };
-      return el("label", {}, label, i);
+      im.src = r.result;
     };
-    const btn = (txt, fn, cls = "btn sm") => el("button", { textContent: txt, onclick: fn, className: cls, type: "button" });
-    const sec = (title, ...k) => el("details", {}, el("summary", { textContent: title }), ...k);
-    const list = (arr, path, label, area) => arr.map((_, k) => el("div", { className: "item" }, fld(label, `${path}.${k}`, area), btn("حذف", () => { arr.splice(k, 1); build(); R(); })));
-    const srcNote = (v) => (typeof v === "string" && v.startsWith("idb:") ? "✓ مرفوعة من جهازك" : "");
+    r.readAsDataURL(file);
+  });
+  const guard = async (fn) => {
+    if (!CL.loggedIn()) { needLogin(); return null; }
+    try { say("بيترفع…"); const u = await fn(); say("اترفع ✓ دوس حفظ ونشر."); return u; }
+    catch (e) { if (e.message === "login") needLogin(); else say("الرفع فشل: " + e.message); return null; }
+  };
+  const upImg = (file, max, folder) => guard(async () => CL.upload(await shrink(file, max), "jpg", "image/jpeg", folder));
+  const upPng = (file, max, folder) => guard(async () => CL.upload(await shrink(file, max, "image/png"), "png", "image/png", folder));
+  const pngPicker = (label, max, folder, assign) => picker(label, "image/*", async (f) => { const u = await upPng(f, max, folder); if (u) { assign(u); chg(); } });
+  /* مواضع الـ١٢ إطار على صورة الشجرة (نسب مئوية) */
+  const SLOTS = [[37.9,20.7,-2],[52.2,21.1,2],[31.6,34.4,-4],[45.1,34.8,0],[58.9,34.5,4],[30.7,49.8,-4],[45.1,51.5,0],[59.7,50],[23.7,64,-4],[37.6,66.6,-1],[52.7,66.4,2],[66.6,64,4]].map(([x, y, r]) => ({ x, y, r, src: "", title: "", text: "" }));
+  SLOTS[7].r = 4;
+  const upFile = (file, folder) => guard(() => CL.upload(file, (file.name.split(".").pop() || "bin"), file.type, folder));
+  const picker = (label, accept, onFile) => el("label", {}, label, el("input", { type: "file", accept, onchange: async (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) await onFile(f); } }));
+  const imgPicker = (label, max, folder, assign) => picker(label, "image/*", async (f) => { const u = await upImg(f, max, folder); if (u) { assign(u); chg(); } });
+  const filePicker = (label, folder, assign) => picker(label, "audio/*", async (f) => { const u = await upFile(f, folder); if (u) { assign(u); chg(); } });
 
-    function build() {
-      const names = [["fromName", "اسم اللي بيهدي"], ["toName", "اسم المستلم"], ["title", "عنوان الصفحة"], ["intro.line", "جملة الافتتاح"], ["intro.sub", "سطر تحتها", 1], ["intro.button", "زرار الافتتاح"], ["hub.title", "عنوان الرئيسية"], ["hub.text", "نص الرئيسية", 1], ["memoriesTitle", "عنوان الذكريات"], ["tree.hint", "نص تحت الشجرة"], ["detailsTitle", "عنوان الحاجات الصغيرة"], ["audio.title", "عنوان الصوت"], ["audio.note", "ملاحظة الصوت"], ["future.title", "عنوان الأمنية"], ["finale.title", "عنوان الظرف"]];
-      const slots = C.tree.slots.map((sl, k) => el("div", { className: "item" },
-        el("b", { textContent: "إطار " + (k + 1) + (sl.src ? " ✓" : "") }),
-        fld("العنوان (اختياري)", `tree.slots.${k}.title`), fld("الحكاية (اختياري)", `tree.slots.${k}.text`, 1),
-        upload("ارفع صورة من جهازك", "image/*", async (f) => { const id = await putImg(f, 700); if (id) sl.src = id; return id; }),
-        btn("شيل الصورة", () => { sl.src = ""; build(); R(); })));
-      const mem = C.memories.map((m, k) => el("div", { className: "item" },
-        fld("العنوان", `memories.${k}.title`), fld("الحكاية", `memories.${k}.text`, 1), fld("وصف الصورة", `memories.${k}.alt`),
-        upload("ارفع صورة من جهازك " + srcNote(m.src), "image/*", async (f) => { const id = await putImg(f); if (id) m.src = id; return id; }),
-        btn("حذف الذكرى", () => { C.memories.splice(k, 1); build(); R(); })));
-      $("edBody").replaceChildren(
-        sec("الأسماء والعناوين", ...names.map(([p, l, a]) => fld(l, p, a))),
-        sec("شجرة الصور (١٢ إطار)", el("p", { className: "note", textContent: "تقدر كمان تدوس مباشرة على أي إطار في الشجرة وانت فاتح لوحة التعديل وترفع صورته." }), ...slots),
-        sec("الموسيقى (القرص)",
-          upload("ارفع الأغنية من جهازك " + srcNote(C.music.src), "audio/*", async (f) => { const id = await putFile(f); if (id) C.music.src = id; return id; }),
-          fld("أو مسار الأغنية (assets/audio/…)", "music.src"), fld("اسم الأغنية", "music.title"),
-          upload("ارفع صورتكم للقرص " + srcNote(C.music.cover), "image/*", async (f) => { const id = await putImg(f, 400); if (id) C.music.cover = id; return id; }),
-          btn("شيل الأغنية", () => { C.music.src = ""; build(); R(); })),
-        sec("الذكريات", ...mem, btn("+ ذكرى جديدة", () => { C.memories.push({ src: "", alt: "", title: "ذكرى جديدة", text: "" }); build(); R(); })),
-        sec("حاجات بحبها فيك", ...list(C.details, "details", "الجملة", 1), btn("+ جملة", () => { C.details.push(""); build(); R(); })),
-        sec("الصوت (رسالتك)",
-          upload("ارفع الرسالة الصوتية من جهازك " + srcNote(C.audio.src), "audio/*", async (f) => { const id = await putFile(f); if (id) C.audio.src = id; return id; }),
-          fld("أو مسار الصوت (assets/audio/…)", "audio.src")),
-        sec("أمنيتي ليك", ...list(C.future.paragraphs, "future.paragraphs", "الفقرة", 1), btn("+ فقرة", () => { C.future.paragraphs.push(""); build(); R(); })),
-        sec("رسالة الظرف", fld("نص الرسالة", "finale.message", 1)));
-    }
+  const loginBox = () => {
+    if (!CL.ready) return [el("p", { className: "note", textContent: "الربط مع قاعدة البيانات لسه مش متفعّل. املا SB_URL و SB_KEY في cloud.js." })];
+    if (!CL.slug) return [el("p", { className: "note", textContent: "افتح لينك هديتك الخاص (آخره ?u=اسمك) وبعدها سجّل دخول عشان تعدّل." })];
+    const pw = el("input", { type: "password", autocomplete: "current-password" });
+    const go = async () => { say("ثواني…"); try { await CL.login("", pw.value); say("تم الدخول ✓"); build(); } catch (e) { say(e.status === 429 ? "محاولات كتير. استنى شوية وجرب." : "الباسورد غلط."); } };
+    pw.onkeydown = (e) => { if (e.key === "Enter") go(); };
+    return [el("p", { className: "note", textContent: "هدية: " + CL.slug + ". اكتب الباسورد بتاعك عشان تعدّل وتحفظ وترفع صور وصوت." }), el("label", {}, "الباسورد", pw), btn("دخول", go, "btn main sm")];
+  };
+  const linkBox = () => el("div", { className: "linkbox" }, el("span", { textContent: "لينك هديتك" }), el("input", { readOnly: true, value: CL.link(), dir: "ltr", onfocus: (e) => e.target.select() }),
+    btn("نسخ اللينك", async () => { try { await navigator.clipboard.writeText(CL.link()); say("اللينك اتنسخ ✓"); } catch (e) { say("انسخه يدوي من الخانة."); } }));
 
-    const toggle = (open) => { $("ed").classList.toggle("open", open); document.body.classList.toggle("editing", open); const b = $("edTop"); if (b) b.setAttribute("aria-expanded", open); window.__render(); };
-
-    const toDataURL = (b) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(b); });
-    const download = async () => {
-      const copy = JSON.parse(JSON.stringify(C)); let skipped = 0;
-      const walk = async (o) => { for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === "string" && v.startsWith("idb:")) { const b = await window.__media.blob(v).catch(() => null); if (b && b.type.startsWith("image/")) o[k] = await toDataURL(b); else { o[k] = ""; skipped++; } } else if (v && typeof v === "object") await walk(v); } };
-      await walk(copy);
-      const txt = "/* config.js: اتولّد من لوحة التعديل */\nwindow.CONFIG = " + JSON.stringify(copy, null, 2) + ";\n";
-      const a = el("a", { href: URL.createObjectURL(new Blob([txt], { type: "text/javascript" })), download: "config.js" });
-      document.body.append(a); a.click(); a.remove();
-      say(skipped ? `نزل config.js. فيه ${skipped} ملف صوتي لازم ترفعه في assets/audio وتكتب مساره.` : "نزل config.js. ارفعه مكان القديم على GitHub.");
-    };
-    const reset = () => { if (confirm("تمسح كل اللي اتحفظ على المتصفح ده (النصوص والصور والأغاني)؟")) { localStorage.removeItem("giftConfig"); try { indexedDB.deleteDatabase("giftMedia"); } catch (e) {} setTimeout(() => location.reload(), 300); } };
-
-    const drawer = el("aside", { id: "ed", "aria-label": "لوحة التعديل" },
-      el("header", {}, el("b", { textContent: "تعديل الهدية" }), btn("إغلاق", () => toggle(false))),
-      el("div", { id: "edBody" }),
-      el("div", { id: "edFoot" }, el("p", { className: "note", textContent: "كل تعديل بيتحفظ لوحده على المتصفح ده." }), btn("تحميل config.js", download), btn("مسح المحفوظ", reset), msg));
-    const top = el("button", { id: "edTop", className: "tbtn", textContent: C.ui.editBtn || "✎ تعديل", type: "button", onclick: () => toggle(!drawer.classList.contains("open")) });
-    top.setAttribute("aria-expanded", "false"); top.setAttribute("aria-controls", "ed");
-    $("topbar").append(top); document.body.append(drawer);
-    const picker = el("input", { type: "file", accept: "image/*", hidden: true }); document.body.append(picker);
-    window.__pickSlot = (k) => { picker.onchange = async () => { const f = picker.files[0]; picker.value = ""; if (!f) return; const id = await putImg(f, 700); if (id) { C.tree.slots[k].src = id; build(); R(); } }; picker.click(); };
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("open") && !document.querySelector("dialog[open]")) toggle(false); });
-    build();
+  function build() {
+    const body = $("edBody"), opened = body ? [...body.querySelectorAll(":scope > details")].map((d) => d.open) : [];
+    if (!CL.loggedIn()) { body.replaceChildren(...loginBox()); return; }
+    const names = [["fromName", "اسم اللي بيهدي"], ["toName", "اسم المستلم"], ["title", "عنوان الصفحة"], ["intro.line", "جملة الافتتاح"], ["intro.sub", "سطر تحتها", 1], ["intro.button", "زرار الافتتاح"], ["hub.title", "عنوان الرئيسية"], ["hub.text", "نص الرئيسية", 1], ["memoriesTitle", "عنوان الذكريات"], ["tree.hint", "نص تحت الشجرة"], ["detailsTitle", "عنوان الحاجات الصغيرة"], ["audio.title", "عنوان الصوت"], ["audio.note", "ملاحظة الصوت"], ["future.title", "عنوان الأمنية"], ["finale.title", "عنوان الظرف"]];
+    const mem = C.memories.map((m, k) => el("div", { className: "item" },
+      fld("العنوان", `memories.${k}.title`), fld("الحكاية", `memories.${k}.text`, 1), fld("وصف الصورة", `memories.${k}.alt`),
+      imgPicker("ارفع صورة", 1600, "memories", (u) => { C.memories[k].src = u; }),
+      btn("شيل الصورة", () => { C.memories[k].src = ""; chg(); }),
+      btn("حذف الذكرى", () => { C.memories.splice(k, 1); chg(); })));
+    const slots = C.tree.slots.map((sl, k) => el("div", { className: "item" },
+      el("b", { textContent: "إطار " + (k + 1) + (sl.src ? " ✓" : "") }),
+      fld("العنوان (اختياري)", `tree.slots.${k}.title`), fld("الحكاية (اختياري)", `tree.slots.${k}.text`, 1),
+      imgPicker("ارفع صورة", 900, "tree", (u) => { sl.src = u; }),
+      btn("شيل الصورة", () => { sl.src = ""; chg(); })));
+    body.replaceChildren(
+      linkBox(),
+      sec("الأسماء والعناوين", ...names.map(([p, l, a]) => fld(l, p, a))),
+      sec("شجرة الصور (١٢ إطار)", el("p", { className: "note", textContent: "تقدر كمان تدوس مباشرة على أي إطار في الشجرة وانت في وضع التعديل وترفع صورته." }), ...slots),
+      sec("الموسيقى (القرص)", fld("اسم الأغنية", "music.title"),
+        filePicker("ارفع الأغنية (mp3 / m4a)", "music", (u) => { C.music.src = u; }),
+        imgPicker("ارفع صورتكم للقرص", 500, "disc", (u) => { C.music.cover = u; }),
+        btn("شيل الأغنية", () => { C.music.src = ""; chg(); }),
+        el("p", { className: "note", textContent: C.music.src ? "فيه أغنية مرفوعة ✓" : "لسه مفيش أغنية." })),
+      sec("الذكريات", ...mem, btn("+ ذكرى جديدة", () => { C.memories.push({ src: "", alt: "", title: "ذكرى جديدة", text: "" }); chg(); })),
+      sec("حاجات بحبها فيك", ...list(C.details, "details", "الجملة", 1), btn("+ جملة", () => { C.details.push(""); chg(); })),
+      sec("الصوت", filePicker("ارفع الرسالة الصوتية", "voice", (u) => { C.audio.src = u; }), btn("شيل الصوت", () => { C.audio.src = ""; chg(); }),
+        el("p", { className: "note", textContent: C.audio.src ? "فيه رسالة صوتية مرفوعة ✓" : "لسه مفيش رسالة صوتية." })),
+      sec("أمنيتي ليك", ...list(C.future.paragraphs, "future.paragraphs", "الفقرة", 1), btn("+ فقرة", () => { C.future.paragraphs.push(""); chg(); })),
+      sec("رسالة الظرف", fld("نص الرسالة", "finale.message", 1)));
+    [...body.querySelectorAll(":scope > details")].forEach((d, i) => { d.open = !!opened[i]; });
   }
+
+  const toggle = (open) => { $("ed").classList.toggle("open", open); document.body.classList.toggle("editing", open); const t = $("edTop"); if (t) t.setAttribute("aria-expanded", open); R(); };
+  const save = async () => {
+    if (!CL.loggedIn()) return needLogin();
+    say("بيتحفظ…");
+    try { await CL.save(C); dirty = false; say("اتحفظ ونزل على الموقع ✓"); }
+    catch (e) { if (e.message === "login") needLogin(); else say(e.status === 401 || e.status === 403 ? "الحساب ده مش مصرّح له يعدّل الهدية دي." : "الحفظ فشل: " + e.message); }
+  };
+  const download = () => {
+    const txt = "/* config.js: نسخة احتياطية من لوحة التعديل */\nwindow.CONFIG = " + JSON.stringify(C, null, 2) + ";\n";
+    const a = el("a", { href: URL.createObjectURL(new Blob([txt], { type: "text/javascript" })), download: "config-backup.js" });
+    document.body.append(a); a.click(); a.remove(); say("نزلت نسخة احتياطية.");
+  };
+  const discard = () => { if (!dirty || confirm("تلغي التعديلات اللي ما اتحفظتش؟")) { dirty = false; location.reload(); } };
+  const logout = () => { if (!dirty || confirm("فيه تعديلات ما اتحفظتش. تخرج برضه؟")) { CL.logout(); build(); say("خرجت."); } };
+  const drawer = el("aside", { id: "ed", "aria-label": "لوحة التعديل" },
+    el("header", {}, el("b", { textContent: "تعديل الهدية" }), btn("إغلاق", () => toggle(false))),
+    el("div", { id: "edBody" }),
+    el("div", { id: "edFoot" }, btn("حفظ ونشر", save, "btn main sm"), btn("نسخة احتياطية", download), btn("إلغاء التعديلات", discard), btn("خروج", logout), msg));
+  const top = el("button", { id: "edTop", className: "tbtn", textContent: "✎", type: "button", onclick: () => toggle(!drawer.classList.contains("open")) });
+  top.setAttribute("aria-label", "تعديل الهدية"); top.title = "تعديل"; top.setAttribute("aria-expanded", "false"); top.setAttribute("aria-controls", "ed");
+  $("topbar").append(top); document.body.append(drawer);
+  window.__pickSlot = (k) => {
+    if (!CL.loggedIn()) { needLogin(); return; }
+    const p = el("input", { type: "file", accept: "image/*", hidden: true });
+    p.onchange = async () => { const f = p.files[0]; p.remove(); if (!f) return; const u = await upImg(f, 900, "tree"); if (u) { C.tree.slots[k].src = u; chg(); } };
+    document.body.append(p); p.click();
+  };
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("open") && !document.querySelector("dialog[open]")) toggle(false); });
+  build();
 })();
