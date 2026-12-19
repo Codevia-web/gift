@@ -60,11 +60,15 @@
   const filePicker = (label, folder, assign) => picker(label, "audio/*", async (f) => { const u = await upFile(f, folder); if (u) { assign(u); chg(); } });
 
   const loginBox = () => {
-    const em = el("input", { type: "email", autocomplete: "username" }), pw = el("input", { type: "password", autocomplete: "current-password" });
-    const go = async () => { say("ثواني…"); try { await CL.login(em.value.trim(), pw.value); say("تم الدخول ✓"); build(); } catch (e) { say("الإيميل أو الباسورد غلط."); } };
+    if (!CL.ready) return [el("p", { className: "note", textContent: "الربط مع قاعدة البيانات لسه مش متفعّل. املا SB_URL و SB_KEY في cloud.js." })];
+    if (!CL.slug) return [el("p", { className: "note", textContent: "افتح لينك هديتك الخاص (آخره ?u=اسمك) وبعدها سجّل دخول عشان تعدّل." })];
+    const pw = el("input", { type: "password", autocomplete: "current-password" });
+    const go = async () => { say("ثواني…"); try { await CL.login("", pw.value); say("تم الدخول ✓"); build(); } catch (e) { say(e.status === 429 ? "محاولات كتير. استنى شوية وجرب." : "الباسورد غلط."); } };
     pw.onkeydown = (e) => { if (e.key === "Enter") go(); };
-    return [el("p", { className: "note", textContent: "سجّل دخول بحساب صاحب الهدية عشان تقدر تحفظ وترفع صور وصوت." }), el("label", {}, "الإيميل", em), el("label", {}, "الباسورد", pw), btn("دخول", go, "btn main sm")];
+    return [el("p", { className: "note", textContent: "هدية: " + CL.slug + ". اكتب الباسورد بتاعك عشان تعدّل وتحفظ وترفع صور وصوت." }), el("label", {}, "الباسورد", pw), btn("دخول", go, "btn main sm")];
   };
+  const linkBox = () => el("div", { className: "linkbox" }, el("span", { textContent: "لينك هديتك" }), el("input", { readOnly: true, value: CL.link(), dir: "ltr", onfocus: (e) => e.target.select() }),
+    btn("نسخ اللينك", async () => { try { await navigator.clipboard.writeText(CL.link()); say("اللينك اتنسخ ✓"); } catch (e) { say("انسخه يدوي من الخانة."); } }));
 
   function build() {
     const body = $("edBody"), opened = body ? [...body.querySelectorAll(":scope > details")].map((d) => d.open) : [];
@@ -81,6 +85,7 @@
       imgPicker("ارفع صورة", 900, "tree", (u) => { sl.src = u; }),
       btn("شيل الصورة", () => { sl.src = ""; chg(); })));
     body.replaceChildren(
+      linkBox(),
       sec("الأسماء والعناوين", ...names.map(([p, l, a]) => fld(l, p, a))),
       sec("شجرة الصور (١٢ إطار)", el("p", { className: "note", textContent: "تقدر كمان تدوس مباشرة على أي إطار في الشجرة وانت في وضع التعديل وترفع صورته." }), ...slots),
       sec("الموسيقى (القرص)", fld("اسم الأغنية", "music.title"),
@@ -102,7 +107,7 @@
     if (!CL.loggedIn()) return needLogin();
     say("بيتحفظ…");
     try { await CL.save(C); dirty = false; say("اتحفظ ونزل على الموقع ✓"); }
-    catch (e) { if (e.message === "login") needLogin(); else say(e.status === 401 || e.status === 403 ? "الحساب ده مش مصرّح له يحفظ." : "الحفظ فشل: " + e.message); }
+    catch (e) { if (e.message === "login") needLogin(); else say(e.status === 401 || e.status === 403 ? "الحساب ده مش مصرّح له يعدّل الهدية دي." : "الحفظ فشل: " + e.message); }
   };
   const download = () => {
     const txt = "/* config.js: نسخة احتياطية من لوحة التعديل */\nwindow.CONFIG = " + JSON.stringify(C, null, 2) + ";\n";
