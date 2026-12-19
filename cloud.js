@@ -15,9 +15,10 @@
   const keep = () => { try { ses ? localStorage.setItem(SKEY, JSON.stringify(ses)) : localStorage.removeItem(SKEY); } catch (e) {} };
   const fail = (m, status) => Object.assign(new Error(m), { status });
 
-  const msgBox = (text, retry) => {
+  const msgBox = (text, retry, logo) => {
     const d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;text-align:center;background:#07140f;color:#f6efe0;font:18px/1.9 'Noto Sans Arabic',Tahoma,sans-serif";
+    d.style.cssText = "position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#07140f;color:#f6efe0;font:18px/1.9 'Noto Sans Arabic',Tahoma,sans-serif";
+    if (logo) { const i = document.createElement("img"); i.src = "codevia-logo.svg"; i.alt = "codevia"; i.width = i.height = 96; i.style.cssText = "border-radius:50%;box-shadow:0 0 0 2px rgba(165,124,245,.55)"; d.append(i); }
     const p = document.createElement("p"); p.textContent = text; p.style.maxWidth = "26rem"; d.append(p);
     if (retry) { const b = document.createElement("button"); b.textContent = "حاول تاني"; b.className = "btn main"; b.onclick = () => location.reload(); p.after(b); }
     document.body.append(d);
@@ -57,7 +58,9 @@
 
     /* تحميل بيانات الهدية. من غير اسم في اللينك الموقع بيفتح بالإعدادات الافتراضية (config.js) */
     async load(C) {
-      if (!slug || !ready) return;
+      if (!ready) return;
+      /* اللينك الأساسي مقفول: لازم اسم يوزر في اللينك (?u=اسم) */
+      if (!slug) return msgBox("الصفحة دي محتاجة لينك هدية خاص. افتح اللينك اللي اتبعتلك.", false, true);
       let rows;
       try {
         const r = await rest(`/rest/v1/gifts?slug=eq.${slug}&select=config`);
